@@ -1,4 +1,3 @@
-import torch
 from compressed_tensors.quantization import QuantizationScheme
 from compressed_tensors.quantization.quant_args import (
     QuantizationArgs,
@@ -20,7 +19,6 @@ def main():
     print(f"[GPT-OSS] Loading model: {MODEL_ID}")
     model = AutoModelForCausalLM.from_pretrained(
         MODEL_ID,
-        torch_dtype=torch.bfloat16,
         device_map="auto",
         trust_remote_code=True,
     )

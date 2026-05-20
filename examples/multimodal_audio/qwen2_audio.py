@@ -7,7 +7,7 @@ from llmcompressor.modifiers.quantization import GPTQModifier
 
 # Select model and load it.
 MODEL_ID = "Qwen/Qwen2-Audio-7B-Instruct"
-model = Qwen2AudioForConditionalGeneration.from_pretrained(MODEL_ID, dtype="auto")
+model = Qwen2AudioForConditionalGeneration.from_pretrained(MODEL_ID)
 processor = AutoProcessor.from_pretrained(MODEL_ID, trust_remote_code=True)
 
 # Select calibration dataset.

@@ -692,9 +692,7 @@ def test_awq_with_kv_cache_quantization():
     from llmcompressor import oneshot
 
     model_id = "nm-testing/tinysmokellama-3.2"
-    model = AutoModelForCausalLM.from_pretrained(
-        model_id, torch_dtype="auto", device_map="cuda"
-    )
+    model = AutoModelForCausalLM.from_pretrained(model_id, device_map="cuda")
     dataset = Dataset.from_dict({"text": ["Hello world " * 10]})
 
     modifier = AWQModifier(

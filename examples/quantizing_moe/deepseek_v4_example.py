@@ -5,28 +5,29 @@ from compressed_tensors.quantization.quant_scheme import (
 )
 from datasets import load_dataset
 from transformers import AutoModelForCausalLM, AutoTokenizer
-
-from llmcompressor import oneshot
-from llmcompressor.modeling.moe.linearize import load_quantizable_moe
-from llmcompressor.modifiers.quantization import QuantizationModifier
 from transformers.models.deepseek_v4.modeling_deepseek_v4 import (
     DeepseekV4PreTrainedModel,
 )
 
+from llmcompressor import oneshot
+from llmcompressor.modeling.moe.linearize import load_quantizable_moe
+from llmcompressor.modifiers.quantization import QuantizationModifier
+
 # Upstream BUG: norms should be loaded in float32, but usually aren't due to the base
 # model having a quant_config which overrides this. Loading in float32 actually
-# breaks the model definition (it expects bfloat16). Let's force load in bfloat16. 
+# breaks the model definition (it expects bfloat16). Let's force load in bfloat16.
 DeepseekV4PreTrainedModel._keep_in_fp32_modules_strict = set()
 
 # Select model and load it.
-MODEL_ID =  "inference-optimization/DSV4-tiny-empty" #  "RedHatAI/DeepSeek-V4-Flash-BF16"
+MODEL_ID = (
+    "inference-optimization/DSV4-tiny-empty"  #  "RedHatAI/DeepSeek-V4-Flash-BF16"
+)
 
 with load_quantizable_moe():
     model = AutoModelForCausalLM.from_pretrained(
         MODEL_ID,
-        torch_dtype="auto",
         device_map="cpu",
-)
+    )
 
 # kluge for the way I saved the decompressed checkpoint
 # mds = model.model.layers[-1].self_attn.wq_a._hf_hook.weights_map.dataset.index

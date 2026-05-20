@@ -60,7 +60,6 @@ with open(f"{BFLOAT16_SAVE_DIR}/config.json", "w") as f:
 with load_offloaded_model(), torch.no_grad():
     model = DeepseekV32ForCausalLM.from_pretrained(
         BFLOAT16_SAVE_DIR,
-        dtype="auto",
         device_map="auto_offload",  # fit as much as possible on cpu, rest goes on disk
         trust_remote_code=True,
         offload_folder="./offload_folder",

@@ -13,7 +13,7 @@ from llmcompressor.modifiers.gptq import GPTQModifier
 
 # Load model.
 model_id = "mgoin/pixtral-12b"
-model = LlavaForConditionalGeneration.from_pretrained(model_id, dtype="auto")
+model = LlavaForConditionalGeneration.from_pretrained(model_id)
 processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
 
 # Oneshot arguments

@@ -9,7 +9,6 @@ with load_offloaded_model():
     model_id = "unsloth/Kimi-K2-Instruct-0905-BF16"
     model = AutoModelForCausalLM.from_pretrained(
         model_id,
-        dtype="auto",
         device_map="auto_offload",  # fit as much as possible on cpu, rest goes on disk
         trust_remote_code=True,
         offload_folder="./offload_folder",

@@ -17,9 +17,7 @@ from llmcompressor.transformers.compression.compressed_tensors_utils import (
 
 # Load model.
 model_id = "Qwen/Qwen3-Omni-30B-A3B-Instruct"
-model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(
-    model_id, torch_dtype="auto"
-)
+model = Qwen3OmniMoeForConditionalGeneration.from_pretrained(model_id)
 processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
 
 # Apply patch to fix accelerate offloading, can be removed after #2148

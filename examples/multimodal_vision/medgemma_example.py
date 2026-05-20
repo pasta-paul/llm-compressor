@@ -8,7 +8,7 @@ from llmcompressor.modifiers.gptq import GPTQModifier
 
 # Load model.
 model_id = "google/medgemma-27b-it"
-model = Gemma3ForConditionalGeneration.from_pretrained(model_id, torch_dtype="auto")
+model = Gemma3ForConditionalGeneration.from_pretrained(model_id)
 processor = AutoProcessor.from_pretrained(model_id, trust_remote_code=True)
 
 # Oneshot arguments
