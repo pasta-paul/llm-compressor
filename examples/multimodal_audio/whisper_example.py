@@ -83,7 +83,7 @@ def data_collator(features):
 
 
 # Recipe
-recipe = GPTQModifier(targets="Linear", scheme="W4A16", ignore=["lm_head"])
+recipe = GPTQModifier(targets="Linear", scheme="W4A16", ignore=["proj_out"])
 
 # Apply algorithms.
 oneshot(

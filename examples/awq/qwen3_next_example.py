@@ -8,7 +8,7 @@ from llmcompressor.modifiers.awq import AWQModifier
 MODEL_ID = "Qwen/Qwen3-Next-80B-A3B-Thinking"
 
 model = AutoModelForCausalLM.from_pretrained(MODEL_ID)
-tokenizer = AutoTokenizer.from_pretrained(MODEL_ID, trust_remote_code=True)
+tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
 
 # Select calibration dataset.
 DATASET_ID = "HuggingFaceH4/ultrachat_200k"

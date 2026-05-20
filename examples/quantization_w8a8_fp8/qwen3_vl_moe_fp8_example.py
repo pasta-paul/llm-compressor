@@ -21,7 +21,6 @@ recipe = QuantizationModifier(
     scheme="FP8_DYNAMIC",
     ignore=[
         "re:.*lm_head",
-        "re:visual.*",
         "re:model.visual.*",
         "re:.*mlp.gate$",
     ],

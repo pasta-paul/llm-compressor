@@ -19,9 +19,7 @@ from llmcompressor.modifiers.quantization import QuantizationModifier
 DeepseekV4PreTrainedModel._keep_in_fp32_modules_strict = set()
 
 # Select model and load it.
-MODEL_ID = (
-    "inference-optimization/DSV4-tiny-empty"  #  "RedHatAI/DeepSeek-V4-Flash-BF16"
-)
+MODEL_ID = "RedHatAI/DeepSeek-V4-Flash-BF16"
 
 with load_quantizable_moe():
     model = AutoModelForCausalLM.from_pretrained(
@@ -49,7 +47,7 @@ MAX_SEQUENCE_LENGTH = 512
 # Load dataset and preprocess.
 ds = load_dataset(
     DATASET_ID,
-    split=f"{DATASET_SPLIT}[:{NUM_CALIBRATION_SAMPLES}]",  # get_rank_partition(DATASET_SPLIT, NUM_CALIBRATION_SAMPLES)
+    split=f"{DATASET_SPLIT}[:{NUM_CALIBRATION_SAMPLES}]",
 )
 ds = ds.shuffle(seed=42)
 

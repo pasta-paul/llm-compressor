@@ -120,9 +120,11 @@ def get_use_experts_implementation_args(experts_cls: type) -> dict[str, bool] | 
 
 def get_moe_dims(config: PreTrainedConfig) -> tuple[int, int, int, bool, str, float]:
     return (
-        _getattr_fallbacks(config, ["num_local_experts", "moe_num_experts"]),
+        _getattr_fallbacks(
+            config, ["num_local_experts", "moe_num_experts", "num_experts"]
+        ),
         _getattr_fallbacks(config, ["hidden_size", "hidden_dim"]),
-        _getattr_fallbacks(config, ["moe_intermediate_size"]),
+        _getattr_fallbacks(config, ["moe_intermediate_size", "intermediate_size"]),
         _getattr_fallbacks(config, ["use_bias", "mlp_bias"], False),
         _getattr_fallbacks(config, ["hidden_act"]),
         _getattr_fallbacks(config, ["swiglu_limit"], None),
