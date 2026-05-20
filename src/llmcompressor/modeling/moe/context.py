@@ -14,9 +14,9 @@ def get_moe_calibration_context() -> bool:
 def moe_calibration_context(
     model: Optional[PreTrainedModel] = None, calibrate_all_experts: bool = True
 ):
-    from llmcompressor.modeling.moe.linear_experts import LinearExperts2D
     from llmcompressor.modeling.moe.helpers import FusedExpertsProtocol
-    
+    from llmcompressor.modeling.moe.linear_experts import LinearExperts2D
+
     global CALIBRATE_ALL_EXPERTS
 
     # validation

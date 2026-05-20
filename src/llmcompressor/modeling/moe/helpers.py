@@ -1,25 +1,24 @@
 import ast
 import inspect
-from abc import ABC
-from typing import Any, Callable, ClassVar, Optional, runtime_checkable
-
-import torch
-from transformers import PreTrainedConfig
-from transformers.core_model_loading import (
-    WeightConverter,
-    WeightTransform,
+from typing import (
+    Any,
+    Callable,
+    ClassVar,
 )
 
-from llmcompressor.sentinel import Sentinel
-from loguru import logger
-from typing import Callable, ClassVar, Optional, Protocol
-
 import torch
+import torch.nn.parameter
+from loguru import logger
 from transformers import PreTrainedConfig
 
+from llmcompressor.sentinel import Sentinel
+from llmcompressor.typing import TorchModuleProtocol
 
-@runtime_checkable
-class FusedExpertsProtocol(Protocol):
+
+class FusedExpertsProtocol(TorchModuleProtocol):
+    __required_parameters__: tuple[str, ...] = ("gate_up_proj", "down_proj")
+    __required_modules__: tuple[str, ...] = ("act_fn",)
+
     config: PreTrainedConfig
     has_gate: bool
     has_bias: bool
@@ -31,10 +30,13 @@ class FusedExpertsProtocol(Protocol):
     down_proj: torch.nn.Parameter
     act_fn: torch.nn.Module
 
-    up_proj: Optional[torch.nn.Parameter]
-    up_proj_bias: Optional[torch.nn.Parameter]
-    gate_up_proj_bias: Optional[torch.nn.Parameter]
-    down_proj_bias: Optional[torch.nn.Parameter]
+    # up proj may or may not exist
+    up_proj: torch.nn.Parameter
+
+    # biases may or may not exist
+    up_proj_bias: torch.nn.Parameter
+    gate_up_proj_bias: torch.nn.Parameter
+    down_proj_bias: torch.nn.Parameter
 
 
 def _is_moe_experts_module(module) -> bool:
@@ -121,9 +123,9 @@ def get_moe_dims(config: PreTrainedConfig) -> tuple[int, int, int, bool, str, fl
         _getattr_fallbacks(config, ["num_local_experts", "moe_num_experts"]),
         _getattr_fallbacks(config, ["hidden_size", "hidden_dim"]),
         _getattr_fallbacks(config, ["moe_intermediate_size"]),
-        _getattr_fallbacks(config, ["use_bias", "mlp_bias"]),
+        _getattr_fallbacks(config, ["use_bias", "mlp_bias"], False),
         _getattr_fallbacks(config, ["hidden_act"]),
-        _getattr_fallbacks(config, ["swiglu_limit"]),
+        _getattr_fallbacks(config, ["swiglu_limit"], None),
     )
 
 

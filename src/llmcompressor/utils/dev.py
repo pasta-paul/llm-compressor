@@ -56,6 +56,7 @@ def skip_weights_download(
     ]
 
     @classmethod
+    @wraps(original_fn)
     def patched(cls, *args, **kwargs):
         nonlocal tmp_dir
 
@@ -73,12 +74,6 @@ def skip_weights_download(
         save_file({}, weights_file_path, metadata={"format": "pt"})
 
         # load from tmp dir
-        # config, model_kwargs = AutoConfig.from_pretrained(
-        #     tmp_dir,
-        #     return_unused_kwargs=True,
-        #     **kwargs,
-        # )
-        # breakpoint()
         model = original_fn(tmp_dir, *args[1:], **kwargs)
 
         # replace model_path

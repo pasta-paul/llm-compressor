@@ -12,9 +12,9 @@ from llmcompressor.utils.dev import skip_weights_initialize
 
 from .context import get_moe_calibration_context
 from .helpers import (
+    FusedExpertsProtocol,
     get_moe_dims,
     get_use_experts_implementation_args,
-    FusedExpertsProtocol,
 )
 
 
@@ -98,9 +98,11 @@ class LinearExperts2D(torch.nn.ModuleList):
 
         return type("LinearExperts2D", (cls,), experts_cls_args)
 
-
     @classmethod
-    def from_experts_module(cls, experts: FusedExpertsProtocol, config: PreTrainedConfig):
+    @torch.no_grad()
+    def from_experts_module(
+        cls, experts: FusedExpertsProtocol, config: PreTrainedConfig
+    ):
         if not cls.has_gate:
             # assume that if a `_apply_gate` is implemented, then the weight
             # is not valid for quantization (for example, might be interleaved)
@@ -117,8 +119,8 @@ class LinearExperts2D(torch.nn.ModuleList):
             expert: ExpertMLPWithGate = self[index]
 
             # load weights
-            gate_weight = experts.gate_up_proj[index, :self.intermediate_dim]
-            up_weight = experts.gate_up_proj[index, self.intermediate_dim:]
+            gate_weight = experts.gate_up_proj[index, : self.intermediate_dim]
+            up_weight = experts.gate_up_proj[index, self.intermediate_dim :]
             down_weight = experts.down_proj[index]
 
             if experts.is_transposed:
@@ -132,8 +134,8 @@ class LinearExperts2D(torch.nn.ModuleList):
 
             # load biases
             if experts.has_bias:
-                gate_bias = experts.gate_up_proj_bias[index, :self.intermediate_dim]
-                up_bias = experts.gate_up_proj_bias[index, self.intermediate_dim:]
+                gate_bias = experts.gate_up_proj_bias[index, : self.intermediate_dim]
+                up_bias = experts.gate_up_proj_bias[index, self.intermediate_dim :]
                 down_bias = experts.down_proj_bias[index]
 
                 expert.gate_proj.bias.copy_(gate_bias)
@@ -141,7 +143,6 @@ class LinearExperts2D(torch.nn.ModuleList):
                 expert.down_proj.bias.copy_(down_bias)
 
         return self
-        
 
     def __init__(self, config: PreTrainedConfig, *args, **kwargs):
         num_experts, hidden_dim, intermediate_dim, mlp_bias, hidden_act, limit = (

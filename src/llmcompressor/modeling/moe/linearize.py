@@ -2,7 +2,6 @@ import contextlib
 from functools import wraps
 from typing import Type
 
-import torch
 from compressed_tensors.utils import patch_attr
 from loguru import logger
 from transformers import (
@@ -12,30 +11,27 @@ from transformers import (
     conversion_mapping,
 )
 from transformers.conversion_mapping import (
-    get_checkpoint_conversion_mapping,
     register_checkpoint_conversion_mapping,
 )
-from transformers.core_model_loading import (
-    WeightConverter,
-    WeightRenaming,
-    WeightTransform,
-)
-from transformers.models.deepseek_v4.modeling_deepseek_v4 import DeepseekV4Experts
 from transformers.monkey_patching import clear_patch_mapping, register_patch_mapping
 
 from llmcompressor.modeling.moe.helpers import FusedExpertsProtocol
-from .conversion_mappings import _has_2d_mappings, _get_2d_mappings
 
+from .conversion_mappings import _get_2d_mappings, _has_2d_mappings
 from .linear_experts import LinearExperts2D
 
 
 @contextlib.contextmanager
 def load_quantizable_moe(model_cls: Type[PreTrainedModel] = AutoModelForCausalLM):
     original_from_pretrained = model_cls.from_pretrained
+    patched_fn_called = False
 
     @classmethod
     @wraps(original_from_pretrained)
     def patched(cls, *args, **kwargs):
+        nonlocal patched_fn_called
+        patched_fn_called = True
+
         config = AutoConfig.from_pretrained(*args, **kwargs)
         model_type = config.model_type
 
@@ -64,7 +60,15 @@ def load_quantizable_moe(model_cls: Type[PreTrainedModel] = AutoModelForCausalLM
         return model
 
     with patch_attr(model_cls, "from_pretrained", patched):
-        yield
+        try:
+            yield
+        finally:
+            if not patched_fn_called:
+                logger.warning(
+                    f"`{model_cls.__name__}.from_pretrained` was never called. If you "
+                    f"are loading with a model class other than {model_cls.__name__}, "
+                    "please pass as argument to `load_quantizable_moe`"
+                )
 
 
 def linearize_moe(model: PreTrainedModel) -> PreTrainedModel:
@@ -79,8 +83,10 @@ def linearize_moe(model: PreTrainedModel) -> PreTrainedModel:
         return model
 
     logger.warning("TODO")
-    original_experts_cls = next(non_linearized_moes.values())
+    original_experts_cls = next(iter(non_linearized_moes.values())).__class__
     linear_experts_cls = LinearExperts2D.create_linear_experts_cls(original_experts_cls)
     for name, module in non_linearized_moes.items():
         linear_moe = linear_experts_cls.from_experts_module(module, model.config)
         model.set_submodule(name, linear_moe)
+
+    return model

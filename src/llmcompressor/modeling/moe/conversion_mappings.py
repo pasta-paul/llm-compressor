@@ -1,19 +1,7 @@
-import contextlib
-from functools import wraps
-from typing import Type
-
 import torch
-from compressed_tensors.utils import patch_attr
 from loguru import logger
-from transformers import (
-    AutoConfig,
-    AutoModelForCausalLM,
-    PreTrainedModel,
-    conversion_mapping,
-)
 from transformers.conversion_mapping import (
     get_checkpoint_conversion_mapping,
-    register_checkpoint_conversion_mapping,
 )
 from transformers.core_model_loading import (
     WeightConverter,
@@ -21,9 +9,6 @@ from transformers.core_model_loading import (
     WeightTransform,
 )
 from transformers.models.deepseek_v4.modeling_deepseek_v4 import DeepseekV4Experts
-from transformers.monkey_patching import clear_patch_mapping, register_patch_mapping
-
-from llmcompressor.modeling.moe.helpers import FusedExpertsProtocol
 
 # TODO: in the future, we can potentially grep the source code for this
 ARCH_TO_EXPERTS_MODULE_CLS = {"deepseek_v4": DeepseekV4Experts}
@@ -51,6 +36,7 @@ ARCH_TO_2D_MAPPINGS = {
 
 def _has_2d_mappings(model_type: str) -> bool:
     return model_type in ARCH_TO_2D_MAPPINGS
+
 
 def _get_2d_mappings(
     model_type: str,
