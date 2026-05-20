@@ -83,7 +83,9 @@ def run_oneshot_for_e2e_testing(
             json.dumps(config),
         ]
         logger.info(f"========== RUNNING DDP oneshot ({num_gpus} GPUs) ==========")
-        result = subprocess.run(cmd, capture_output=True, text=True, env=os.environ.copy())
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, env=os.environ.copy()
+        )
         if result.stdout:
             logger.info(result.stdout)
         if result.returncode != 0:
@@ -219,11 +221,14 @@ def _prepare_oneshot_kwargs(
         kwargs["num_calibration_samples"] = num_calibration_samples
 
         if "flickr30k" in dataset_id:
+
             def data_collator(batch):
                 assert len(batch) == 1
                 return {key: torch.tensor(value) for key, value in batch[0].items()}
+
             kwargs["data_collator"] = data_collator
         elif "calibration" in dataset_id:
+
             def data_collator(batch):
                 assert len(batch) == 1
                 return {
@@ -234,6 +239,7 @@ def _prepare_oneshot_kwargs(
                     )
                     for key, value in batch[0].items()
                 }
+
             kwargs["data_collator"] = data_collator
 
     kwargs["recipe"] = _build_recipe(recipe, quant_type, scheme)
